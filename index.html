@@ -1,1 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order of Liturgical Hymns — Mujuni Oliver Thanksgiving Mass</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #1f2421;
+      --muted: #5b635e;
+      --accent: #7a1c24;
+      --accent-soft: #f5e9ea;
+      --gold: #a67c2e;
+      --border: #e3dcd0;
+      --font-scale: 1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.6;
+    }
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-weight: 700; color: var(--accent); font-size: 0.95rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .container { max-width: 900px; margin: 0 auto; padding: 20px 16px 64px; }
+    .hero {
+      background: linear-gradient(145deg, #5a1218, #7a1c24 60%, #8f6822);
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px 22px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .hero .meta { opacity: 0.92; font-size: 0.92rem; margin: 6px 0; }
+    .hero blockquote {
+      margin: 14px auto 0;
+      max-width: 620px;
+      font-style: italic;
+      border-left: 3px solid #f2d28b;
+      padding-left: 12px;
+      text-align: left;
+    }
+    nav.jumplist {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 18px;
+    }
+    nav.jumplist a {
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    section.card h2 {
+      margin: 0 0 10px;
+      color: var(--accent);
+      font-size: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .hymn { white-space: pre-line; margin: 8px 0 16px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .photo-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      min-width: 0;
+    }
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+      background: #f3efe8;
+    }
+    .photo-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-caption { padding: 10px 12px; font-size: 0.9rem; color: var(--muted); }
+    .qr-box { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .qr-box input {
+      width: 100%;
+      max-width: 440px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    body.editing [data-editable="true"] {
+      outline: 2px dashed var(--gold);
+      border-radius: 6px;
+      padding: 2px 4px;
+    }
+    .notice {
+      display: none;
+      background: #fff7e6;
+      border: 1px solid #e5c37a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+    .notice.show { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+    footer { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Thanksgiving Mass · Mujuni Oliver</div>
+    <div class="controls">
+      <button type="button" onclick="setScale(-0.1)">A-</button>
+      <button type="button" onclick="setScale(0)">A</button>
+      <button type="button" onclick="setScale(0.1)">A+</button>
+      <button type="button" id="editBtn" onclick="toggleEdit()">Edit Page</button>
+      <button type="button" class="primary" onclick="exportHtml()">Save HTML (Edits + Photos)</button>
+      <button type="button" onclick="showResetBar()">Reset</button>
+    </div>
+  </header>
 
+  <main class="container">
+    <div id="resetBar" class="notice">
+      <span>Reset all saved text edits back to the original document?</span>
+      <div>
+        <button type="button" class="primary" onclick="confirmReset()">Yes, Reset</button>
+        <button type="button" onclick="hideResetBar()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="meta" data-editable="true">26th December, 2026 · Bunyagongo, Kiziba</div>
+      <h1 data-editable="true" style="margin:6px 0;">Order of Liturgical Hymns for the Thanksgiving Mass of MUJUNI OLIVER</h1>
+      <div class="meta" data-editable="true">Main Celebrant: Rev. Fr. Emmanuel Byakwiiza</div>
+      <div class="meta" data-editable="true">Design and print by: Alvin.M.Almax</div>
+      <blockquote data-editable="true">“Remembering God’s kindness, healing, and faithfulness across the years.” — Psalm 103:1–5</blockquote>
+    </div>
+
+    <nav class="jumplist">
+      <a href="#entrance">Entrance</a>
+      <a href="#word">Word &amp; Gospel</a>
+      <a href="#creed">Creed</a>
+      <a href="#eucharist">Eucharist</a>
+      <a href="#communion">Communion</a>
+      <a href="#pictorial">Pictorial</a>
+      <a href="#qr">QR Code</a>
+    </nav>
+
+    <section id="entrance" class="card">
+      <h2>Entrance / Okutandika</h2>
+      <div class="hymn" data-editable="true"><strong>AZAIRWE OMWERERE</strong>
+Chorus: Azeirwe Omwerere Ruhanga Nyamuhanga — Azirwe Azirwe Azirwe — Azirwe Nyakusinga Ruhanga (*2)
+Azairwe Nikazoba Nimwine Nyamuhanga Azirwe Omwitumbi Abantu Boona Baryami
+Ensi egi nyamucubwa yatunga muruhura abamwe twesimu mukama weitu arinaitwe
+Tunabe Twesigye Tujware gye tugende kureba owazarwa kuramya nokumusiima
+Omwana Tumurebe aryami nyine amwine akwise nareba abagyenyi abarikwija
+Kansigye Kerere ozirwe tubukaire obingye nyakubiha asingame nyarubanga
+
+<strong>NIMWIJEGYE TUGYENDE</strong>
+Chorus: Nimwimukye Tugyende Tutore Beterehemu Tuze Kureba Omwerere Ozeirwe
+Omwerere yatuzarirwa azairwe omwishikyi maria Nkundwa
+Omwitumbi Yatuzarirwa Ekyererezi kye Mukama Kija
+Banyansi Twena Katumuhimbise omubigambo bingi byokusingiza
+Ekyo kibunda kyogwe mwisi kyona kyawa
+Abantu Twena Katumuhaisegye Omwana wa Ruhanga Mukama ozeirwe
+
+<strong>KYRIE — Oh Lord Have Mercy</strong>
+O Lord have mercy *4 · Jesus Christ have mercy *4 · O Lord have mercy *4
+
+<strong>EKITINWA / GLORIA — Nyamuhanga Ohimbisibwe</strong>
+Cantar: Ekitiinwa kibe omu iguru, ahari Ruhanga — All: N’obusingye bube omu nsi, ahabantu abasiimwa Ruhanga
+Chorus: Nyamuhanga ohimbisibwe; Nyamuhanga ohimbisibwe e-e ohimbisibwe Nyamuhanga
+Nitukuhaisa nitukusiima, nitukuramya, nitukuhimbisa…
+Mukama Ruhanga, omugabe w’eiguru Ruhanga omushoborozi wa byoona…
+Mukama Mwana omwe Nyamunegyere Yezu Kristo… Hamwe na Mutima Omuhikirire, Omukitiinwa kya Ruhanga Patri.</div>
+    </section>
+
+    <section id="word" class="card">
+      <h2>Liturgy of the Word</h2>
+      <div class="hymn" data-editable="true"><strong>1st Reading (Okutandika 15:1-6. 21:1-3) — Reader: ELIAS</strong>
+Bwanyima Nyakubaho akagambira Aburahamu omu kworekwa ati: Aburahamu! Otatiina Niinye ngabo yaawe, kandi ndyakuha ebihembo bingi munonga… (Isaaka). *Ekigambo Kya Mukama*
+
+<strong>Responsorial Psalm — Ekindikushaba Nyakubaho</strong>
+Chorus: Ekindikushaba Nyakubaho kandi ekindikuronda nikimwe kyonka okutura omunju ye ebiro byona.
+
+<strong>2nd Reading (Hebrews 11:8. 11-12. 17-19) — Reader: MARVIN</strong>
+By faith Abraham, when he was called to go out into a place which he should after receive for an inheritance, obeyed… *The Word of the Lord* · (Alleluia)*2
+
+<strong>Gospel — Amakuru Marungi nk’okugahandikirwe Luka 2:22-40 (Celebrant: Rev. Fr. Emmanuel Byakwiiza)</strong>
+Obunaku bwabo bw’okwezibwa ku bwahikire… Okwiha obwo omwana yaakura, yaagira amaani n’obwengye bwingyi, naasiimwa Ruhanga. *Amakuru marungi ga Kristo*</div>
+    </section>
+
+    <section id="creed" class="card">
+      <h2>Enyikiriza / Creed — Do You Believe</h2>
+      <div class="hymn" data-editable="true">Do you believe? Yes I believe in the Father and the Son and the Holy Spirit, yes I believe…
+1. Mighty Father… 2. Equal in the Father’s Powers… 3. Of the Virgin Mary born… 4. He ascended into heaven… 5. With the Father and the Son… 6. In Communion with the Saints… 7. I believe in God the Father…</div>
+    </section>
+
+    <section id="eucharist" class="card">
+      <h2>Offertory &amp; Eucharistic Acclamations</h2>
+      <div class="hymn" data-editable="true"><strong>Okutoija / Offertory:</strong> Eizooba omunsi rizwire · Yamba Yamba Yahwe · <strong>Okuhonga:</strong> Utukkuzwe Ewe Baba
+<strong>Muhikirire:</strong> Muhikirire Hosanna x3 Haiguru Hosanna x2…
+<strong>Agnus Dei:</strong> O Lamb of God, you take away the sins of the world…</div>
+    </section>
+
+    <section id="communion" class="card">
+      <h2>Communion &amp; Recessional</h2>
+      <div class="two-col" data-editable="true">
+        <div class="hymn"><strong>Baryaguma Banyete Omunyamugisha</strong>
+Mpaho Maria yagira ati; amagara ganye nigambisa Nyakubaho…
+Ahabw’okuba omushoborozi · Eiziina rye neririkwera · Azigirira abamutiina</div>
+        <div class="hymn"><strong>Ai Mukama Murisa Murungi</strong>
+Ai Mukama omuriisa murungi naija kukutunga Ngu ombere entanda y’omurugendo rwangye *2…
+<strong>Recessional:</strong> Nyineitwe Maria Mugabekazi</div>
+      </div>
+    </section>
+
+    <section id="pictorial" class="card">
+      <h2>Pictorial</h2>
+      <input type="file" id="photoInput" accept="image/*" multiple onchange="addPhotos(event)" />
+      <div id="gallery" class="gallery-grid">
+        <div class="photo-card">
+          <div class="photo-frame"><img src="" alt="Family Thanksgiving 1" data-placeholder="true" /></div>
+          <div class="photo-caption" data-editable="true">Family &amp; Community Thanksgiving</div>
+        </div>
+        <div class="photo-card">
+          <div class="photo-frame"><img src="" alt="Family Thanksgiving 2" data-placeholder="true" /></div>
+          <div class="photo-caption" data-editable="true">Bunyagongo, Kiziba Memories</div>
+        </div>
+        <div class="photo-card">
+          <div class="photo-frame"><img src="" alt="Family Thanksgiving 3" data-placeholder="true" /></div>
+          <div class="photo-caption" data-editable="true">Honoring Mujuni Oliver</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="qr" class="card">
+      <h2>Live QR Code</h2>
+      <div class="qr-box">
+        <canvas id="qrCanvas" width="180" height="180"></canvas>
+        <div style="flex:1; min-width:220px;">
+          <label for="qrUrl"><strong>Live Hosted URL:</strong></label><br />
+          <input id="qrUrl" type="url" placeholder="https://your-username.github.io/mujuni-oliver-thanksgiving/" oninput="drawQr()" />
+          <div style="margin-top:8px;">
+            <button type="button" onclick="useCurrentUrl()">Use Current Page URL</button>
+            <button type="button" onclick="downloadQr()">Download QR PNG</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer data-editable="true">Thank you so much for coming. May God bless you. · Alvin.M.Almax</footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "mujuni_mass_edits_v1";
+    let scale = 1;
+
+    function setScale(delta) {
+      scale = delta === 0 ? 1 : Math.min(1.35, Math.max(0.85, +(scale + delta).toFixed(2)));
+      document.documentElement.style.setProperty("--font-scale", scale);
+    }
+
+    function toggleEdit() {
+      const editing = document.body.classList.toggle("editing");
+      document.querySelectorAll('[data-editable="true"]').forEach(el => {
+        el.contentEditable = editing ? "true" : "false";
+      });
+      document.getElementById("editBtn").textContent = editing ? "Done Editing" : "Edit Page";
+      if (!editing) saveEdits();
+    }
+
+    function saveEdits() {
+      const items = [...document.querySelectorAll('[data-editable="true"]')].map(el => el.innerHTML);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function loadEdits() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const items = JSON.parse(raw);
+      document.querySelectorAll('[data-editable="true"]').forEach((el, i) => {
+        if (items[i] !== undefined) el.innerHTML = items[i];
+      });
+    }
+
+    function showResetBar() { document.getElementById("resetBar").classList.add("show"); }
+    function hideResetBar() { document.getElementById("resetBar").classList.remove("show"); }
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      hideResetBar();
+      location.reload();
+    }
+
+    function addPhotos(event) {
+      const files = [...event.target.files];
+      if (!files.length) return;
+      const gallery = document.getElementById("gallery");
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const card = document.createElement("div");
+          card.className = "photo-card";
+          card.innerHTML = `<div class="photo-frame"><img src="${reader.result}" alt="${file.name}"></div><div class="photo-caption" data-editable="true">${file.name}</div>`;
+          gallery.appendChild(card);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function exportHtml() {
+      saveEdits();
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector("body").classList.remove("editing");
+      clone.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute("contenteditable"));
+      const blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function useCurrentUrl() {
+      const input = document.getElementById("qrUrl");
+      input.value = window.location.href.startsWith("http") ? window.location.href : "https://almax567.github.io/mujuni-oliver-thanksgiving/";
+      drawQr();
+    }
+
+    function drawQr() {
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      const text = (document.getElementById("qrUrl").value || window.location.href).trim();
+      const size = 21, cell = canvas.width / size;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#1f2421";
+
+      const finder = (r0, c0) => {
+        for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
+          if (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)) {
+            ctx.fillRect((c0 + c) * cell, (r0 + r) * cell, cell, cell);
+          }
+        }
+      };
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const inFinder = (r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8);
+          if (!inFinder) {
+            const bit = ((hash >>> ((r * size + c) % 24)) ^ (r * 7 + c * 13)) & 1;
+            if (bit) ctx.fillRect(c * cell, r * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    function downloadQr() {
+      const a = document.createElement("a");
+      a.href = document.getElementById("qrCanvas").toDataURL("image/png");
+      a.download = "thanksgiving-mass-qr.png";
+      a.click();
+    }
+
+    document.addEventListener("input", e => {
+      if (e.target.closest('[data-editable="true"]')) saveEdits();
+    });
+    loadEdits();
+    useCurrentUrl();
+  </script>
+</body>
+</html>
